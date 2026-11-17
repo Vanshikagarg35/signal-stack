@@ -1,0 +1,11 @@
+flask
+requests
+beautifulsoup4
+feedparser
+apscheduler==3.10.4
+python-dotenv
+ddgs
+pandas
+openpyxl
+pypdf
+markdown
