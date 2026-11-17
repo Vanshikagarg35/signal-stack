@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Founder Interview - {{ c.name }}</h3>
+<p class="text-muted">Questions are generated from the research and your previous answers. You can skip anything confidential.</p>
+
+<div class="progress mb-3" style="height: 20px">
+    <div class="progress-bar" style="width: {{ (done / total * 100)|int }}%">{{ done }} / {{ total }}</div>
+</div>
+
+{% for row in qa %}
+    {% if row.answer or row.skipped %}
+    <div class="qa-box {% if row.is_followup %}followup{% endif %}">
+        <b>Q{{ row.q_no }}{% if row.is_followup %} (follow-up){% endif %}:</b> {{ row.question }}
+        <span class="badge bg-light text-dark">{{ row.area }}</span><br>
+        {% if row.skipped %}<i class="text-muted">skipped (confidential)</i>{% else %}<span class="text-primary">{{ row.answer }}</span>{% endif %}
+    </div>
+    {% endif %}
+{% endfor %}
+
+{% if error %}
+<div class="alert alert-danger">Error: {{ error }} <br><a href="">Try again</a></div>
+{% endif %}
+
+{% if q %}
+<div class="card border-primary">
+    <div class="card-body">
+        <h5>{% if q.is_followup %}Follow-up: {% endif %}{{ q.question }}</h5>
+        <form method="post">
+            <input type="hidden" name="qid" value="{{ q.id }}">
+            <textarea class="form-control mb-2" name="answer" rows="4" placeholder="Type your answer..." autofocus></textarea>
+            <button type="submit" name="action" value="answer" class="btn btn-primary">Submit answer</button>
+            <button type="submit" name="action" value="skip" class="btn btn-outline-secondary no-disable" formnovalidate>Skip (confidential)</button>
+        </form>
+    </div>
+</div>
+{% elif c.interview_done %}
+<div class="alert alert-success">Interview completed. You can edit answers on the <a href="{{ url_for('profile_page', cid=c.id) }}">profile page</a>.</div>
+{% endif %}
+{% endblock %}

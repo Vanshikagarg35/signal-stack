@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>{{ c.name }} <small class="text-muted fs-6">{{ c.website }}</small></h3>
+{% if running %}<div id="job-running" class="alert alert-info py-2">A job is running in background... page will refresh automatically.</div>{% endif %}
+
+{% for f in failed %}
+<div class="alert alert-danger py-1 small">Failed run #{{ f.id }} ({{ f.job_type }}, {{ f.started_at }}): {{ f.message[:200] }}
+    <a href="{{ url_for('runs_page', cid=c.id) }}">see runs</a></div>
+{% endfor %}
+
+<div class="row">
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><h4>{{ stats.questions }}/10</h4>Interview</div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><h4>{{ stats.sources }}</h4>Approved sources <br><small class="text-muted">{{ stats.suggested }} suggested</small></div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><h4>{{ stats.competitors }}</h4>Competitors</div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><h4>{{ stats.records }}</h4>Records collected</div></div></div>
+    <div class="col-md-2"><div class="card text-center"><div class="card-body"><h4>{{ stats.briefs }}</h4>Briefs</div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">Next steps</div>
+    <div class="card-body">
+        <ol>
+            <li>Initial research {% if res %}<span class="badge bg-success">done</span>{% else %}<span class="badge bg-warning text-dark">running / not done</span>{% endif %}</li>
+            <li><a href="{{ url_for('interview_page', cid=c.id) }}">Founder interview</a> {% if c.interview_done %}<span class="badge bg-success">done</span>{% endif %}</li>
+            <li><a href="{{ url_for('stack_page', cid=c.id) }}">Build signal stack</a> and approve sources</li>
+            <li>Run crawl + brief from <a href="{{ url_for('briefs_page', cid=c.id) }}">Monday Brief</a> page (or wait for schedule)</li>
+        </ol>
+    </div>
+</div>
+
+{% if res %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between">
+        <span>Initial Research <small class="text-muted">({{ res.researched_at }})</small></span>
+        <form method="post" action="{{ url_for('rerun_research', cid=c.id) }}"><button type="submit" class="btn btn-sm btn-outline-secondary">Re-run research</button></form>
+    </div>
+    <div class="card-body">
+        <p>{{ res.summary }}</p>
+        <div class="row">
+            <div class="col-md-6">
+                <b>Industry:</b> {{ res.industry }}<br>
+                <b>Geography:</b> {{ res.geography }}<br>
+                <b>Positioning:</b> {{ res.positioning }}<br>
+                <b>Products / services:</b>
+                <ul>{% for p in res.products_services or [] %}<li>{{ p }}</li>{% endfor %}</ul>
+                <b>Customer segments:</b>
+                <ul>{% for p in res.customer_segments or [] %}<li>{{ p }}</li>{% endfor %}</ul>
+            </div>
+            <div class="col-md-6">
+                <b class="text-success">Verified facts (with source)</b>
+                <ul>
+                {% for f in res.verified_facts or [] %}
+                    <li>{{ f.fact }} <a href="{{ f.source_url }}" target="_blank" class="small-muted">[source]</a></li>
+                {% else %}<li>none</li>{% endfor %}
+                </ul>
+                <b class="text-warning">Assumptions (not verified)</b>
+                <ul>{% for a in res.assumptions or [] %}<li>{{ a }}</li>{% endfor %}</ul>
+            </div>
+        </div>
+        <details>
+            <summary class="small-muted">Pages crawled & search results used</summary>
+            <ul class="small">
+                {% for p in res.pages_crawled or [] %}<li>{{ p }}</li>{% endfor %}
+                {% for r in res.search_results or [] %}<li><a href="{{ r.url }}" target="_blank">{{ r.title }}</a></li>{% endfor %}
+            </ul>
+        </details>
+    </div>
+</div>
+{% else %}
+<div id="job-running" class="alert alert-secondary">Research not available yet. If it failed check <a href="{{ url_for('runs_page', cid=c.id) }}">runs</a>.</div>
+{% endif %}
+
+{% if last_run %}
+<p class="small-muted">Last run: #{{ last_run.id }} {{ last_run.job_type }} - {{ last_run.status }} - {{ last_run.message }}</p>
+{% endif %}
+{% endblock %}

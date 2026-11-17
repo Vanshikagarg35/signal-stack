@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Company Setup</h3>
+<p class="text-muted">Enter company name and website. The system will research the company first, then you do the interview.</p>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" action="{{ url_for('new_company') }}" class="row g-2">
+            <div class="col-md-4">
+                <input class="form-control" name="name" placeholder="Company name (eg. MeetUniversity)" required>
+            </div>
+            <div class="col-md-5">
+                <input class="form-control" name="website" placeholder="https://www.meetuniversity.com" required>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">Add & Start Research</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h5 class="mt-4">Companies</h5>
+{% if not companies %}
+<p>No company added yet.</p>
+{% else %}
+<table class="table table-bordered bg-white">
+    <tr><th>#</th><th>Name</th><th>Website</th><th>Interview</th><th>Added on</th><th></th></tr>
+    {% for co in companies %}
+    <tr>
+        <td>{{ co.id }}</td>
+        <td>{{ co.name }}</td>
+        <td><a href="{{ co.website }}" target="_blank">{{ co.website }}</a></td>
+        <td>{% if co.interview_done %}<span class="badge bg-success">done</span>{% else %}<span class="badge bg-secondary">pending</span>{% endif %}</td>
+        <td>{{ co.created_at }}</td>
+        <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('company_home', cid=co.id) }}">Open</a></td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+{% endblock %}
