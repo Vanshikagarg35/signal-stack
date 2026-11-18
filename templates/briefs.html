@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between">
+    <h3>Monday Morning Briefs</h3>
+    <form method="post" action="{{ url_for('manual_run', cid=c.id, what='brief') }}">
+        <button type="submit" class="btn btn-primary">Generate brief now</button>
+    </form>
+</div>
+{% if running %}<div id="job-running" class="alert alert-info py-2">Brief is being generated (crawling + analysing first)...</div>{% endif %}
+
+<table class="table bg-white mt-3">
+    <tr><th>#</th><th>Created</th><th>Period</th><th></th></tr>
+    {% for b in briefs %}
+    <tr>
+        <td>{{ b.id }}</td><td>{{ b.created_at }}</td><td>{{ b.period_start[:10] }} - {{ b.period_end[:10] }}</td>
+        <td><a href="{{ url_for('brief_page', cid=c.id, bid=b.id) }}" class="btn btn-sm btn-outline-primary">Open</a></td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">No briefs yet. Make sure sources are approved, then click "Generate brief now".</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

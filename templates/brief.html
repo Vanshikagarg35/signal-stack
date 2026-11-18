@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between mb-2">
+    <a href="{{ url_for('briefs_page', cid=c.id) }}">&larr; all briefs</a>
+    <div>
+        <a href="{{ url_for('export_brief', cid=c.id, bid=b.id, fmt='md') }}" class="btn btn-sm btn-outline-secondary">Download .md</a>
+        <a href="{{ url_for('export_brief', cid=c.id, bid=b.id, fmt='html') }}" class="btn btn-sm btn-outline-secondary">Email-ready HTML</a>
+        <button onclick="window.print()" class="btn btn-sm btn-outline-secondary">Print / PDF</button>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card"><div class="card-body brief-content">
+            {{ b.brief_md|md|safe }}
+        </div></div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">Action tracking</div>
+            <div class="card-body small">
+                {% for a in acts %}
+                <form method="post" action="{{ url_for('update_action', cid=c.id, aid=a.id) }}" class="mb-3 border-bottom pb-2">
+                    <b>[{{ a.priority }}]</b> {{ a.action }}<br>
+                    <span class="text-muted">{{ a.reason }}</span>
+                    <div class="d-flex gap-1 mt-1">
+                        <input name="owner" value="{{ a.owner or '' }}" class="form-control form-control-sm" placeholder="owner">
+                        <select name="status" class="form-select form-select-sm">
+                            {% for st in ['open', 'in progress', 'done', 'ignored'] %}
+                            <option {% if a.status == st %}selected{% endif %}>{{ st }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-primary no-disable">Save</button>
+                    </div>
+                </form>
+                {% else %}
+                No actions in this brief.
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
