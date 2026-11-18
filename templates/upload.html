@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Internal Intelligence - Uploads</h3>
+<p class="text-muted">Upload CRM exports, sales call / meeting transcripts, support chats, feedback etc. Supported: CSV, Excel, PDF, TXT</p>
+
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="row g-2">
+            <div class="col-md-5"><input type="file" name="file" class="form-control" required></div>
+            <div class="col-md-4">
+                <select name="doc_kind" class="form-select">
+                    <option value="crm_export">CRM export</option>
+                    <option value="sales_call_transcript">Sales call transcript</option>
+                    <option value="meeting_transcript">Meeting transcript</option>
+                    <option value="support_conversations">Support conversations</option>
+                    <option value="customer_feedback">Customer feedback</option>
+                    <option value="internal_report">Internal report</option>
+                    <option value="product_feedback">Product feedback</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            <div class="col-md-3"><button type="submit" class="btn btn-primary w-100">Upload & analyse</button></div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-sm bg-white">
+    <tr><th>File</th><th>Kind</th><th>Size (chars)</th><th>Uploaded</th><th>Analysed</th></tr>
+    {% for u in ups %}
+    <tr>
+        <td>{{ u.filename }}</td><td>{{ u.doc_kind }}</td><td>{{ u.size }}</td><td>{{ u.uploaded_at }}</td>
+        <td>{% if u.analysed %}<span class="badge bg-success">yes</span>{% else %}<span id="job-running" class="badge bg-warning text-dark">processing</span>{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No files uploaded</td></tr>
+    {% endfor %}
+</table>
+<p class="small-muted">Extracted signals show in the <a href="{{ url_for('feed_page', cid=c.id) }}?category=internal">feed (internal)</a>. Only first ~48k characters of a file are analysed because of free tier limits.</p>
+{% endblock %}
