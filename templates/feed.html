@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between">
+    <h3>Intelligence Feed</h3>
+    {% if pending %}
+    <form method="post" action="{{ url_for('analyse_now', cid=c.id) }}">
+        <button type="submit" class="btn btn-sm btn-warning">Analyse {{ pending }} pending records</button>
+    </form>
+    {% endif %}
+</div>
+
+<form class="row g-2 mb-3 bg-white p-2 border rounded" method="get">
+    <div class="col-md-2">
+        <select name="category" class="form-select form-select-sm">
+            <option value="">All categories</option>
+            {% for cat in ['customers','competitors','market','internal'] %}
+            <option value="{{ cat }}" {% if args.category == cat %}selected{% endif %}>{{ cat }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select name="competitor" class="form-select form-select-sm">
+            <option value="">All competitors</option>
+            {% for cp in comps %}<option {% if args.competitor == cp.competitor_name %}selected{% endif %}>{{ cp.competitor_name }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1"><input type="date" name="date_from" value="{{ args.date_from }}" class="form-control form-control-sm" title="from"></div>
+    <div class="col-md-1"><input type="date" name="date_to" value="{{ args.date_to }}" class="form-control form-control-sm" title="to"></div>
+    <div class="col-md-1"><input type="number" name="min_relevance" value="{{ args.min_relevance }}" min="0" max="10" class="form-control form-control-sm" placeholder="min rel"></div>
+    <div class="col-md-1"><input type="number" name="min_impact" value="{{ args.min_impact }}" min="0" max="10" class="form-control form-control-sm" placeholder="min impact"></div>
+    <div class="col-md-1">
+        <select name="verification" class="form-select form-select-sm">
+            <option value="">verification</option>
+            {% for v in ['verified','reported','unverified'] %}<option {% if args.verification == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1">
+        <select name="sort" class="form-select form-select-sm">
+            <option value="date">by date</option>
+            <option value="score" {% if args.sort == 'score' %}selected{% endif %}>by score</option>
+        </select>
+    </div>
+    <div class="col-md-1 small">
+        <label><input type="checkbox" name="significant" value="1" {% if args.significant %}checked{% endif %}> significant</label>
+        <label><input type="checkbox" name="show_dups" value="1" {% if args.show_dups %}checked{% endif %}> dups</label>
+    </div>
+    <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100 no-disable">Filter</button></div>
+</form>
+
+<p class="small-muted">{{ recs|length }} records</p>
+
+{% for r in recs %}
+<div class="card">
+    <div class="card-body py-2">
+        <div class="d-flex justify-content-between">
+            <div>
+                <span class="badge bg-dark">{{ r.category }}</span>
+                {% if r.competitor_name %}<span class="badge bg-info text-dark">{{ r.competitor_name }}</span>{% endif %}
+                {% if r.analysed %}
+                    <span class="badge badge-{{ r.signal_type or 'neutral' }}">{{ r.signal_type }}</span>
+                    <span class="badge bg-light text-dark border">{{ r.verification }}</span>
+                    {% if r.significant %}<span class="badge bg-primary">significant</span>{% endif %}
+                {% else %}
+                    <span class="badge bg-warning text-dark">not analysed</span>
+                {% endif %}
+                {% if r.is_duplicate %}<span class="badge bg-secondary">duplicate</span>{% endif %}
+                <br>
+                <a href="{{ r.url }}" target="_blank" class="fw-bold">{{ r.title }}</a>
+            </div>
+            <div class="text-end small">
+                {% if r.analysed %}<h5 class="mb-0">{{ r.score }}</h5>score{% endif %}<br>
+                <span class="small-muted">{{ (r.published_at or r.discovered_at)[:16] }}</span>
+            </div>
+        </div>
+        <div class="small-muted">Source: {{ r.source_name }} | discovered {{ r.discovered_at }}</div>
+        {% if r.analysed and r.significant %}
+        <div class="small mt-1">
+            <b>What happened (fact):</b> {{ r.what_happened }}<br>
+            <b>Why it matters:</b> {{ r.why_matters }} <i>({{ r.business_area }})</i><br>
+            <b>Interpretation (AI opinion):</b> {{ r.interpretation }}<br>
+            <b>Consider:</b> {{ r.suggested_action }}
+            {% if r.customer_quote %}<div class="quote mt-1">"{{ r.customer_quote }}"</div>{% endif %}
+            <div class="small-muted mt-1">
+                relevance {{ r.relevance }} | impact {{ r.impact }} | urgency {{ r.urgency }} |
+                source reliability {{ r.source_reliability }} | evidence strength {{ r.evidence_strength }} |
+                recency {{ r.recency }} | novelty {{ r.novelty }}<br>
+                Why ranked: {{ r.rank_reason }}
+            </div>
+        </div>
+        {% elif r.analysed %}
+        <div class="small text-muted">Not significant: {{ r.what_happened }}</div>
+        {% else %}
+        <div class="small text-muted">{{ (r.snippet or '')[:250] }}</div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
