@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<h4>{{ s.name }}</h4>
+<p>
+    <a href="{{ s.url }}" target="_blank">{{ s.url }}</a><br>
+    Category: {{ s.category }} | Type: {{ s.source_type }} | Credibility: {{ s.credibility }} | Status: {{ s.status }} |
+    Health: <span class="health-{{ s.health }}">{{ s.health }}</span><br>
+    <b>Reason for monitoring:</b> {{ s.reason }}
+</p>
+
+<h5>Crawl history</h5>
+<table class="table table-sm bg-white">
+    <tr><th>Checked at</th><th>Run</th><th>HTTP</th><th>New items</th><th>Note / error</th></tr>
+    {% for l in logs %}
+    <tr class="{% if l.http_status != 200 %}table-danger{% endif %}">
+        <td>{{ l.checked_at }}</td><td>{{ l.run_id or 'manual' }}</td><td>{{ l.http_status }}</td><td>{{ l.new_items }}</td><td class="small">{{ l.error or '' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">Not crawled yet</td></tr>
+    {% endfor %}
+</table>
+
+<h5>Records from this source</h5>
+<table class="table table-sm bg-white">
+    {% for r in recs %}
+    <tr>
+        <td class="small">{{ r.published_at or r.discovered_at }}</td>
+        <td><a href="{{ r.url }}" target="_blank">{{ r.title }}</a>
+            {% if r.is_duplicate %}<span class="badge bg-warning text-dark">duplicate</span>{% endif %}</td>
+        <td>{% if r.analysed %}{{ r.score }}{% else %}-{% endif %}</td>
+    </tr>
+    {% else %}
+    <tr><td>No records</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
