@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Source Manager</h3>
+
+<div class="mb-2">
+    Filter:
+    <a href="?">All</a> |
+    <a href="?status=approved">Approved</a> |
+    <a href="?status=suggested">Suggested</a> |
+    <a href="?status=flagged">Flagged</a> |
+    <a href="?status=removed">Removed</a>
+    <form method="post" action="{{ url_for('approve_all', cid=c.id) }}" class="d-inline float-end">
+        <button type="submit" class="btn btn-sm btn-success">Approve all suggested</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">Add source manually</div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('add_source', cid=c.id) }}" class="row g-2">
+            <div class="col-md-2">
+                <select name="category" class="form-select form-select-sm">
+                    <option value="customers">Customers</option>
+                    <option value="competitors">Competitors</option>
+                    <option value="market">Market</option>
+                </select>
+            </div>
+            <div class="col-md-2"><input name="name" class="form-control form-control-sm" placeholder="Name"></div>
+            <div class="col-md-3"><input name="url" class="form-control form-control-sm" placeholder="https://... (rss / page / subreddit)" required></div>
+            <div class="col-md-2"><input name="reason" class="form-control form-control-sm" placeholder="Why monitor this?"></div>
+            <div class="col-md-1">
+                <select name="credibility" class="form-select form-select-sm">
+                    <option>high</option><option selected>medium</option><option>low</option>
+                </select>
+            </div>
+            <div class="col-md-1">
+                <select name="competitor_id" class="form-select form-select-sm">
+                    <option value="">-competitor-</option>
+                    {% for cp in comps %}<option value="{{ cp.id }}">{{ cp.name }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1"><button type="submit" class="btn btn-sm btn-primary w-100">Add</button></div>
+        </form>
+    </div>
+</div>
+
+<table class="table table-sm table-bordered bg-white">
+    <tr><th>#</th><th>Category</th><th>Source</th><th>Type</th><th>Status</th><th>Health</th><th>Last checked</th><th>Last new item</th><th>Records</th><th>Dups</th><th>Actions</th></tr>
+    {% for s in sources %}
+    <tr>
+        <td>{{ s.id }}</td>
+        <td>{{ s.category }}</td>
+        <td><a href="{{ url_for('source_detail', cid=c.id, sid=s.id) }}">{{ s.name }}</a><br>
+            <span class="small-muted">{{ s.url[:70] }}{% if s.url|length > 70 %}...{% endif %}</span>
+            <br><span class="small">{{ s.reason }}</span>
+            {% if s.flag_reason %}<br><span class="small text-danger">{{ s.flag_reason }}</span>{% endif %}</td>
+        <td>{{ s.source_type }}</td>
+        <td>{{ s.status }}<br><span class="small-muted">by {{ s.added_by }}</span></td>
+        <td class="health-{{ s.health }}">{{ s.health }}{% if s.fail_count %} ({{ s.fail_count }} fails){% endif %}</td>
+        <td class="small">{{ s.last_checked or '-' }}</td>
+        <td class="small">{{ s.last_new_item or '-' }}</td>
+        <td>{{ s.rec_count }}</td>
+        <td>{{ s.dup_count }}</td>
+        <td>
+            {% if s.status in ('suggested', 'flagged') %}
+            <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='approve') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-success">Approve</button></form>
+            {% endif %}
+            {% if s.status == 'removed' %}
+            <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='restore') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-secondary">Restore</button></form>
+            {% elif s.source_type != 'upload' %}
+            <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='remove') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger confirm-btn">Remove</button></form>
+            {% endif %}
+            {% if s.status == 'approved' and s.source_type != 'upload' %}
+            <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='crawl') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-primary">Crawl now</button></form>
+            {% endif %}
+        </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="11">No sources.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

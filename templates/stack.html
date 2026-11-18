@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center">
+    <h3>Signal Stack</h3>
+    <form method="post" action="{{ url_for('build_stack', cid=c.id) }}">
+        <button type="submit" class="btn btn-primary">{% if comps %}Discover more sources{% else %}Build Signal Stack{% endif %}</button>
+    </form>
+</div>
+{% if running %}<div id="job-running" class="alert alert-info py-2">Building signal stack (searching web + AI selection)... auto refresh on.</div>{% endif %}
+
+<div class="card">
+    <div class="card-header">Competitors & substitutes ({{ comps|length }})</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            <tr><th>Name</th><th>Type</th><th>Why relevant</th><th>Status</th><th></th></tr>
+            {% for cp in comps %}
+            <tr class="{% if cp.status != 'active' %}text-muted{% endif %}">
+                <td><b>{{ cp.name }}</b><br>{% if cp.website %}<a href="{{ cp.website }}" target="_blank" class="small">{{ cp.website }}</a>{% endif %}</td>
+                <td>{{ cp.comp_type }}</td>
+                <td class="small">{{ cp.why_relevant }}</td>
+                <td>{{ cp.status }}</td>
+                <td><form method="post" action="{{ url_for('toggle_comp', cid=c.id, compid=cp.id) }}">
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">{% if cp.status == 'active' %}Deactivate{% else %}Activate{% endif %}</button></form></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No competitors yet. Click "Build Signal Stack".</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+{% for cat, lst in data.items() %}
+<div class="card">
+    <div class="card-header text-capitalize"><b>{{ cat }}</b> ({{ lst|length }} sources)</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            {% for s in lst %}
+            <tr>
+                <td style="width:30%"><a href="{{ url_for('source_detail', cid=c.id, sid=s.id) }}">{{ s.name }}</a><br>
+                    <span class="small-muted">{{ s.source_type }} | credibility: {{ s.credibility }}</span></td>
+                <td class="small">{{ s.reason }}
+                    {% if s.flag_reason %}<br><span class="text-danger">{{ s.flag_reason }}</span>{% endif %}</td>
+                <td style="width:90px">
+                    {% if s.status == 'approved' %}<span class="badge bg-success">approved</span>
+                    {% elif s.status == 'flagged' %}<span class="badge bg-danger">flagged</span>
+                    {% else %}<span class="badge bg-secondary">{{ s.status }}</span>{% endif %}
+                    <br><span class="small health-{{ s.health }}">{{ s.health }}</span>
+                </td>
+                <td style="width:150px">
+                    {% if s.status != 'approved' %}
+                    <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='approve') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-success">Approve</button></form>
+                    {% endif %}
+                    <form method="post" action="{{ url_for('source_action', cid=c.id, sid=s.id, action='remove') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger confirm-btn">Remove</button></form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td>No sources in this category yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
