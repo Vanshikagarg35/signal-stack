@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Settings</h3>
+<form method="post" class="card"><div class="card-body">
+    <h6>Company</h6>
+    <div class="row g-2 mb-3">
+        <div class="col-md-4"><label class="form-label">Name</label><input name="name" value="{{ c.name }}" class="form-control"></div>
+        <div class="col-md-6"><label class="form-label">Website</label><input name="website" value="{{ c.website }}" class="form-control"></div>
+    </div>
+    <p class="small"><a href="{{ url_for('profile_page', cid=c.id) }}">Update company profile / business context &rarr;</a></p>
+
+    <h6>Weekly brief</h6>
+    <div class="row g-2 mb-3">
+        <div class="col-md-2"><label class="form-label">Day</label>
+            <select name="brief_day" class="form-select">
+                {% for d in ['mon','tue','wed','thu','fri','sat','sun'] %}<option {% if s.brief_day == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+            </select></div>
+        <div class="col-md-2"><label class="form-label">Time</label><input type="time" name="brief_time" value="{{ s.brief_time }}" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">Time zone</label><input name="timezone" value="{{ s.timezone }}" class="form-control" placeholder="Asia/Kolkata"></div>
+        <div class="col-md-4"><label class="form-label">Email to (for later, delivery not automated)</label><input name="email_to" value="{{ s.email_to or '' }}" class="form-control"></div>
+    </div>
+
+    <h6>Monitoring</h6>
+    <div class="row g-2 mb-3">
+        <div class="col-md-3"><label class="form-label">Monitoring frequency</label>
+            <select name="monitor_freq" class="form-select">
+                <option value="weekly" {% if s.monitor_freq == 'weekly' %}selected{% endif %}>Weekly (with brief)</option>
+                <option value="daily" {% if s.monitor_freq == 'daily' %}selected{% endif %}>Daily crawl + weekly brief</option>
+            </select></div>
+        <div class="col-md-3"><label class="form-label">Source inactive after (days)</label><input type="number" name="source_refresh_days" value="{{ s.source_refresh_days }}" class="form-control"></div>
+        <div class="col-md-3"><label class="form-label">Monthly audit day (1-28)</label><input type="number" min="1" max="28" name="audit_day" value="{{ s.audit_day }}" class="form-control"></div>
+    </div>
+    <button type="submit" class="btn btn-primary">Save settings</button>
+</div></form>
+
+<div class="card"><div class="card-header">Current schedule</div><div class="card-body small">
+    {% for j in jobs_info %}<div>{{ j.id }} &rarr; {{ j.next_run }}</div>{% else %}No jobs scheduled (scheduler not running?){% endfor %}
+</div></div>
+{% endblock %}

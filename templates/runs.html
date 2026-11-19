@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Runs & Audits</h3>
+
+<div class="mb-3">
+    <form method="post" action="{{ url_for('manual_run', cid=c.id, what='crawl') }}" class="d-inline"><button type="submit" class="btn btn-outline-primary">Run crawl now</button></form>
+    <form method="post" action="{{ url_for('manual_run', cid=c.id, what='brief') }}" class="d-inline"><button type="submit" class="btn btn-primary">Generate brief now</button></form>
+    <form method="post" action="{{ url_for('manual_run', cid=c.id, what='audit') }}" class="d-inline"><button type="submit" class="btn btn-outline-warning">Run source audit now</button></form>
+</div>
+
+<div class="card">
+    <div class="card-header">Scheduled jobs</div>
+    <div class="card-body">
+        {% for j in jobs_info %}
+            <div>{{ j.id }} - next run: <b>{{ j.next_run }}</b></div>
+        {% else %}
+            <div class="text-danger">No scheduled jobs found. Is the scheduler running? (run with python app.py)</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row">
+<div class="col-md-8">
+<h5>Run history</h5>
+<table class="table table-sm bg-white">
+    <tr><th>#</th><th>Job</th><th>Trigger</th><th>Started</th><th>Finished</th><th>Status</th><th>Message</th></tr>
+    {% for r in runs %}
+    <tr class="{% if r.status == 'failed' %}table-danger{% elif r.status == 'running' %}table-info{% endif %}">
+        <td>{{ r.id }}</td><td>{{ r.job_type }}</td><td>{{ r.trigger }}</td><td class="small">{{ r.started_at }}</td>
+        <td class="small">{{ r.finished_at or '' }}</td>
+        <td>{{ r.status }}{% if r.status == 'running' %}<span id="job-running"></span>{% endif %}</td>
+        <td class="small">{{ r.message or '' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="7">No runs yet</td></tr>
+    {% endfor %}
+</table>
+</div>
+<div class="col-md-4">
+<h5>Monthly source health reports</h5>
+<ul class="list-group">
+    {% for a in audits %}
+    <li class="list-group-item"><a href="{{ url_for('audit_page', cid=c.id, aid=a.id) }}">Audit #{{ a.id }}</a> - {{ a.created_at }}</li>
+    {% else %}
+    <li class="list-group-item">No audits yet</li>
+    {% endfor %}
+</ul>
+</div>
+</div>
+{% endblock %}

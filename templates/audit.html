@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Source Health Report #{{ a.id }}</h3>
+<p class="text-muted">{{ a.created_at }} | {{ rep.checked }} approved sources checked</p>
+{% if rep.discovery_error %}<div class="alert alert-warning">New source discovery failed: {{ rep.discovery_error }}</div>{% endif %}
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header text-danger">Dead URLs ({{ rep.dead|length }})</div><div class="card-body small">
+            {% for d in rep.dead %}<div>#{{ d.id }} {{ d.name }} - status {{ d.status }}</div>{% else %}None{% endfor %}
+        </div></div>
+        <div class="card"><div class="card-header text-warning">Inactive - no new content ({{ rep.inactive|length }})</div><div class="card-body small">
+            {% for d in rep.inactive %}<div>#{{ d.id }} {{ d.name }} - last new item: {{ d.last_new_item or 'never' }}</div>{% else %}None{% endfor %}
+        </div></div>
+        <div class="card"><div class="card-header">Duplicates ({{ rep.duplicates|length }})</div><div class="card-body small">
+            {% for d in rep.duplicates %}<div>#{{ d.id }} {{ d.name }} = duplicate of #{{ d.duplicate_of }}</div>{% else %}None{% endfor %}
+        </div></div>
+        <div class="card"><div class="card-header">Declining / low relevance ({{ rep.low_relevance|length }})</div><div class="card-body small">
+            {% for d in rep.low_relevance %}<div>#{{ d.id }} {{ d.name }} - avg relevance {{ d.avg_relevance }}{% if d.before %} (was {{ d.before }}){% endif %}, {{ d.items }} items</div>{% else %}None{% endfor %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-danger"><div class="card-header">Recommended removals</div><div class="card-body small">
+            {% for d in rep.recommend_remove %}
+            <div class="mb-1">#{{ d.id }} {{ d.name }} - {{ d.reason }}
+                <form method="post" action="{{ url_for('source_action', cid=c.id, sid=d.id, action='remove') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-danger py-0">remove</button></form></div>
+            {% else %}None{% endfor %}
+        </div></div>
+        <div class="card border-success"><div class="card-header">Recommended additions (newly discovered)</div><div class="card-body small">
+            {% for d in rep.recommend_add %}
+            <div class="mb-1">#{{ d.id }} {{ d.name }} - {{ d.reason }}
+                <form method="post" action="{{ url_for('source_action', cid=c.id, sid=d.id, action='approve') }}" class="d-inline"><button type="submit" class="btn btn-sm btn-outline-success py-0">approve</button></form></div>
+            {% else %}None{% endfor %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}
