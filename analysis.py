@@ -145,7 +145,18 @@ def num(x):
         return 0
 
 
+def txt(x):
+    # sometimes model sends a list instead of string (eg suggested_action), sqlite cant save list
+    if isinstance(x, list):
+        return "; ".join(str(i) for i in x)
+    if x is None:
+        return None
+    return str(x)
+
+
 def save_analysis(company_id, rec, r):
+    for k in ["what_happened", "why_matters", "business_area", "signal_type", "verification", "interpretation", "suggested_action", "customer_quote"]:
+        r[k] = txt(r.get(k))
     source = query("SELECT * FROM sources WHERE id=?", (rec["source_id"],), one=True)
     verification = fix_verification(r.get("verification", ""), source)
     rel = num(r.get("relevance"))
