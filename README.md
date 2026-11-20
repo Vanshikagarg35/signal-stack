@@ -47,20 +47,6 @@ Open http://localhost:5000
 
 **Note:** run with `python app.py` and not `flask run`, otherwise the scheduler wont start. Database (database.db) is created automatically on first run.
 
-## How to reproduce the demo (MeetUniversity)
-
-1. Home page -> enter `MeetUniversity` and `https://www.meetuniversity.com` -> Add
-2. Wait ~1 min, refresh. Initial research shows verified facts and assumptions
-3. Go to AI Interview, answer the 10 questions (skip whatever you want)
-4. Signal Stack -> Build Signal Stack (takes 2-4 minutes because of many searches + rate limits)
-5. Source Manager -> review and approve sources (or "Approve all suggested")
-6. Monday Brief -> Generate brief now. This crawls all approved sources, analyses new records and makes the brief
-7. Check Intelligence Feed for all records with filters
-8. Runs & Audits -> run source audit
-
-For other companies just add them on home page and do same steps. Nothing is hardcoded per company.
-
-For context change test: Profile page -> "Business context changed?" box -> write the change -> it flags sources that are not useful anymore and suggests new ones. History is shown on same page.
 
 ## Project structure
 
