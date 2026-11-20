@@ -8,7 +8,7 @@ Simple monolith:
 - **SQLite** database (single file). Tables: companies, interview, competitors, sources, crawl_log, records, uploads, briefs, actions, runs, audits, stack_changes, settings (see schema.sql)
 - **APScheduler** BackgroundScheduler inside the flask process for weekly and monthly jobs
 - Long tasks (research, stack building, crawl, brief) run in python threads so the page doesnt time out. Every task writes a row in `runs` table with status running/success/failed, so its visible in dashboard
-- **LLM**: Gemini API free tier (gemini-2.5-flash by default), Groq free tier as fallback. All prompts ask for JSON output, and `ai.parse_json` cleans the response
+- **LLM**: Gemini API free tier (gemini-3.8-flash by default, gemini-2.5-flash got deprecated for new keys), Groq free tier as fallback. All prompts ask for JSON output, and `ai.parse_json` cleans the response
 
 Flow:
 
@@ -58,7 +58,8 @@ Every source has `reason` and `credibility` (high/medium/low). Discovered source
 - `utils.fetch_url` checks robots.txt (urllib.robotparser, cached per domain) before every request. Disallowed -> source health = blocked, not crawled
 - Min 3 seconds gap between requests to same domain
 - Custom user agent `SignalStackBot/0.1`
-- RSS / Google News -> feedparser, takes title, link, summary, published date
+- RSS -> feedparser, takes title, link, summary, published date
+- news_search -> Google News RSS is disallowed by robots.txt, so the query is run on DuckDuckGo news (ddgs) instead. Results give title, url, source, date, snippet
 - Reddit -> official OAuth API (client credentials), because reddit robots.txt disallows crawling
 - Web page -> text hash compared with last hash. If changed, new article-like links (link text 25-200 chars, same domain, not seen before) are extracted and their meta published time + description fetched (max 5). If page changed but no new links, a "page content changed" record is saved (eg. pricing change)
 - Dedupe: same url = skipped. Title jaccard similarity > 0.8 with a record in last 30 days = saved as duplicate (shown in source manager, hidden in feed by default)

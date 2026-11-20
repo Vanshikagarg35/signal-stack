@@ -34,7 +34,7 @@ pip install -r requirements.txt
 Copy `.env.example` to `.env` and add keys:
 
 - `GEMINI_API_KEY` - free key from https://aistudio.google.com/apikey
-- `GROQ_API_KEY` - (optional, backup) free key from https://console.groq.com
+- `GROQ_API_KEY` - free key from https://console.groq.com (recommended, gemini free quota finishes fast)
 - `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET` - (optional) create a "script" app at https://www.reddit.com/prefs/apps . Without this reddit sources are skipped because reddit.com robots.txt blocks crawlers
 
 Run:
@@ -82,7 +82,18 @@ templates/        - html pages (bootstrap)
 docs/             - technical documentation + cost statement
 ```
 
+## Demo data
+
+- Companies configured: MeetUniversity (main demo), Zepto (quick commerce), Mamaearth (D2C beauty)
+- Founder interview answers were written by me role-playing as the founder (based on public info), since I dont have access to the real founders
+- `sample_data/sample_crm_export_DEMO.csv` is **synthetic sample data** made only to demo the internal upload feature. Its not real MeetUniversity data. Everything else in the briefs (news, competitor, market items) is crawled from real public sources with links
+
 ## Known issues / limitations
+
+- Google News RSS is blocked in its robots.txt, so the app doesnt crawl it. Sources of type `news_search` use the same query with DuckDuckGo news search (`ddgs` package) instead
+- Free tier daily limits: Gemini free quota got over during testing, and Groq gives 200K tokens per day per model. If you hit it change `GROQ_MODEL` in .env (eg `openai/gpt-oss-20b`) or wait for next day
+- gemini-2.5-flash and llama-3.3-70b-versatile stopped working for free keys, thats why defaults are gemini-3.8-flash and openai/gpt-oss-120b now
+- Reddit sources need REDDIT_CLIENT_ID / SECRET, without them they show error in crawl history (I left them as suggested, not approved)
 
 - Free tier of Gemini has rate limits (requests per minute + per day). If you build stack for 3 companies back to back you might hit 429. App retries and then falls back to Groq if key is there
 - DuckDuckGo search sometimes gives rate limit error if too many searches quickly. Just retry after few min

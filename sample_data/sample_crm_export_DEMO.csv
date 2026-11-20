@@ -1,0 +1,61 @@
+lead_id,created_on,city,destination,level,source,stage,lost_reason,counsellor_note
+MU-2301,2026-10-17,Kochi,USA,PG,Instagram,Lost,Not responding,Did not pick 5 calls
+MU-2302,2026-09-04,Bhopal,France,PG,Instagram,Application submitted,,Asked if IELTS waiver possible
+MU-2303,2026-11-02,Kochi,UK,UG,University fair,Offer received,,Parents want to talk to university directly
+MU-2304,2026-11-03,Jaipur,Canada,PG,Instagram,Deposit paid,,Asked about education loan options
+MU-2305,2026-10-11,Bhopal,Ireland,PG,Referral,Deposit paid,,Asked about education loan options
+MU-2306,2026-09-22,Lucknow,Ireland,UG,Webinar,Deposit paid,,Needs accommodation help
+MU-2307,2026-11-09,Pune,Australia,PG,Referral,Lost,Loan not approved in time,"Loan disbursal delayed, missed deposit deadline"
+MU-2308,2026-09-13,Lucknow,Germany,PG,University fair,Counselling call done,,Asked if IELTS waiver possible
+MU-2309,2026-09-07,Jaipur,UK,UG,University fair,Lost,Loan not approved in time,"Waiting for loan sanction, bank asked for extra collateral"
+MU-2310,2026-11-07,Delhi,Australia,PG,Website,Application submitted,,Asked if IELTS waiver possible
+MU-2311,2026-09-05,Chandigarh,Germany,PG,Website,Application submitted,,Needs accommodation help
+MU-2312,2026-09-22,Nagpur,UK,PG,University fair,Application submitted,,Needs accommodation help
+MU-2313,2026-09-14,Noida,France,PG,University fair,Shortlist shared,,Parents want to talk to university directly
+MU-2314,2026-10-28,Kochi,Australia,PG,Website,Lost,Loan not approved in time,"Waiting for loan sanction, bank asked for extra collateral"
+MU-2315,2026-11-04,Jaipur,Ireland,PG,Instagram,Shortlist shared,,Asked about education loan options
+MU-2316,2026-11-11,Delhi,USA,UG,Website,Shortlist shared,,Asked about education loan options
+MU-2317,2026-11-08,Jaipur,UK,PG,Webinar,Counselling call done,,Asked if IELTS waiver possible
+MU-2318,2026-10-27,Kochi,USA,PG,University fair,Counselling call done,,Asked if IELTS waiver possible
+MU-2319,2026-09-27,Kochi,Canada,PG,Instagram,Deposit paid,,Asked about PR / stay back options
+MU-2320,2026-09-22,Noida,Canada,UG,Referral,Visa approved,,Asked if IELTS waiver possible
+MU-2321,2026-09-02,Nagpur,UK,PG,Instagram,Application submitted,,Wants scholarship info
+MU-2322,2026-11-16,Delhi,Australia,PG,Website,Shortlist shared,,Asked about education loan options
+MU-2323,2026-11-03,Delhi,Canada,PG,Instagram,Shortlist shared,,Asked if IELTS waiver possible
+MU-2324,2026-10-08,Jaipur,UK,PG,Instagram,Counselling call done,,Needs accommodation help
+MU-2325,2026-09-03,Pune,Germany,PG,University fair,Application submitted,,Asked if IELTS waiver possible
+MU-2326,2026-11-05,Kochi,Germany,PG,Website,Deposit paid,,Parents want to talk to university directly
+MU-2327,2026-09-01,Kochi,USA,PG,University fair,Lost,Visa rejected,"USA visa refused, funds proof issue"
+MU-2328,2026-09-03,Lucknow,UK,UG,Referral,Visa approved,,Asked about PR / stay back options
+MU-2329,2026-11-05,Pune,Germany,PG,Website,Visa approved,,Parents want to talk to university directly
+MU-2330,2026-09-28,Bhopal,USA,PG,Referral,Lost,Budget too high,Asked if any cheaper option with scholarship
+MU-2331,2026-11-03,Lucknow,Australia,PG,Website,Application submitted,,Wants scholarship info
+MU-2332,2026-10-24,Kochi,Germany,UG,University fair,Lost,Budget too high,"Germany total cost too high, asking for cheaper country"
+MU-2333,2026-11-17,Jaipur,USA,PG,Referral,Lost,Loan not approved in time,"Loan disbursal delayed, missed deposit deadline"
+MU-2334,2026-11-04,Bhopal,UK,UG,Webinar,Offer received,,Asked about part time job rules
+MU-2335,2026-11-07,Nagpur,UK,PG,Webinar,Application submitted,,Asked about part time job rules
+MU-2336,2026-10-13,Delhi,USA,PG,University fair,Offer received,,Asked about part time job rules
+MU-2337,2026-09-19,Pune,Ireland,PG,Instagram,Lost,Budget too high,Asked if any cheaper option with scholarship
+MU-2338,2026-09-23,Lucknow,Canada,PG,Instagram,Offer received,,Asked about education loan options
+MU-2339,2026-09-27,Noida,UK,UG,Referral,Application submitted,,Asked about PR / stay back options
+MU-2340,2026-11-15,Pune,USA,PG,Website,Visa approved,,Parents want to talk to university directly
+MU-2341,2026-11-09,Kochi,Germany,PG,Webinar,Lost,Loan not approved in time,"Waiting for loan sanction, bank asked for extra collateral"
+MU-2342,2026-10-07,Jaipur,UK,PG,Instagram,Deposit paid,,Needs accommodation help
+MU-2343,2026-10-04,Nagpur,Canada,PG,Website,Lost,Loan not approved in time,"Loan disbursal delayed, missed deposit deadline"
+MU-2344,2026-10-06,Jaipur,Ireland,UG,Referral,Shortlist shared,,Needs accommodation help
+MU-2345,2026-10-18,Nagpur,UK,PG,University fair,Counselling call done,,Asked about PR / stay back options
+MU-2346,2026-10-05,Bhopal,Ireland,UG,Instagram,Counselling call done,,Parents want to talk to university directly
+MU-2347,2026-11-17,Pune,UK,UG,Webinar,Application submitted,,Asked if IELTS waiver possible
+MU-2348,2026-11-04,Chandigarh,Ireland,PG,University fair,Counselling call done,,Asked about education loan options
+MU-2349,2026-10-09,Jaipur,UK,PG,Referral,Lost,IELTS score low,"Got 5.5 needs 6.5, wants PTE option"
+MU-2350,2026-11-14,Delhi,UK,UG,Website,Counselling call done,,Asked about PR / stay back options
+MU-2351,2026-10-26,Jaipur,Ireland,PG,Referral,Lost,Loan not approved in time,"Loan disbursal delayed, missed deposit deadline"
+MU-2352,2026-10-05,Nagpur,Germany,UG,University fair,Visa approved,,Asked about part time job rules
+MU-2353,2026-11-18,Delhi,UK,PG,Referral,Visa approved,,Needs accommodation help
+MU-2354,2026-10-10,Noida,France,PG,Webinar,Lost,IELTS score low,"Got 5.5 needs 6.5, wants PTE option"
+MU-2355,2026-10-19,Bhopal,Canada,PG,University fair,Lost,IELTS score low,"Got 5.5 needs 6.5, wants PTE option"
+MU-2356,2026-11-13,Jaipur,France,PG,Referral,Counselling call done,,Wants scholarship info
+MU-2357,2026-09-16,Lucknow,Australia,PG,Website,Offer received,,Asked if IELTS waiver possible
+MU-2358,2026-10-09,Chandigarh,France,UG,University fair,Application submitted,,Asked about education loan options
+MU-2359,2026-10-17,Pune,Canada,PG,Instagram,Application submitted,,Asked about education loan options
+MU-2360,2026-09-23,Jaipur,Australia,PG,Instagram,Deposit paid,,Asked about PR / stay back options
