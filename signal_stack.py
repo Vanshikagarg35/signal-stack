@@ -2,7 +2,7 @@ import json
 import re
 from bs4 import BeautifulSoup
 from db import query, execute, now, get_company
-from ai import ask_ai_json
+from ai import ask_ai_json, as_list
 from utils import search_web, google_news_rss, check_alive, normalize_url, fetch_url, get_domain
 
 CATEGORIES = ["customers", "competitors", "market", "internal"]
@@ -93,9 +93,7 @@ Prefer competitors the founder mentioned. Others must appear in the search resul
 Dont include the company itself, and dont include news sites or directories as competitors.
 JSON list: [{{"name": "...", "website": "https://...", "type": "direct" or "substitute", "why_relevant": "1-2 lines specific to this company", "evidence": "founder" or a url from search results}}]"""
 
-    comps = ask_ai_json(prompt)
-    if isinstance(comps, dict):
-        comps = comps.get("competitors", [])
+    comps = as_list(ask_ai_json(prompt))
     added = 0
     own_domain = get_domain(company["website"] if company["website"].startswith("http") else "https://" + company["website"])
     for c in comps[:10]:
@@ -124,6 +122,12 @@ JSON list: [{{"name": "...", "website": "https://...", "type": "direct" or "subs
             else:
                 add_source(company_id, "competitors", name + " - website", site, "webpage",
                            f"Official website of {name}. We detect changes in homepage (new offers, pricing, messaging)", "high", cid)
+
+    # make sure every active competitor has a news source (old ones also)
+    for c in query("SELECT * FROM competitors WHERE company_id=? AND status='active'", (company_id,)):
+        add_source(company_id, "competitors", c["name"] + " - news", google_news_rss('"' + c["name"] + '"'), "news_search",
+                   f"Track launches, pricing, partnerships, funding and hiring news of {c['name']}. {c['why_relevant'][:150]}",
+                   "medium", c["id"])
     return added
 
 
@@ -170,6 +174,7 @@ Pick sources to monitor. Rules:
 - customers: places where target customers DISCUSS their problems (subreddits, forums, communities, review pages). not the company's own pages
 - market: regulators, govt sites, industry news sites, trade bodies relevant to this business and geography
 - each source must be specific, regularly updated and credible enough
+- sources must match the company's geography and customers (eg. if customers are Indian students dont add US-only topics like FAFSA)
 - for subreddits give url like https://www.reddit.com/r/NAME/
 - also give 4-6 "news_queries" = google news search queries for market/regulatory changes (specific, not generic)
 - also give 3-4 "customer_queries" = phrases customers would write when they have the problem (for searching reddit)
@@ -203,6 +208,10 @@ JSON: {{"customers": [{{"name": "", "url": "", "reason": "", "credibility": "hig
         url = "https://www.reddit.com/search/?q=" + q["query"].replace(" ", "+")
         if add_source(company_id, "customers", "Reddit search: " + q["query"], url, "reddit",
                       q.get("reason", "") + " Captures actual customer language.", "low"):
+            count += 1
+        # same query on google news, because reddit needs api keys and many people wont have them
+        if add_source(company_id, "customers", "News: " + q["query"], google_news_rss(q["query"]), "news_search",
+                      q.get("reason", "") + " News/articles about this customer problem.", "medium"):
             count += 1
 
     # internal source placeholder for uploads

@@ -104,8 +104,11 @@ def make_hash(s):
 def normalize_url(url):
     u = url.strip().lower()
     u = u.replace("https://", "").replace("http://", "").replace("www.", "")
-    u = u.split("?")[0].rstrip("/")
-    return u
+    # keep query for search feeds (google news / reddit search), otherwise all of them look same
+    # and get removed as duplicate. this bug took me some time to find
+    if "q=" not in u:
+        u = u.split("?")[0]
+    return u.rstrip("/")
 
 
 def get_domain(url):
