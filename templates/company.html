@@ -67,7 +67,9 @@
     </div>
 </div>
 {% else %}
-<div id="job-running" class="alert alert-secondary">Research not available yet. If it failed check <a href="{{ url_for('runs_page', cid=c.id) }}">runs</a>.</div>
+<div id="job-running" class="alert alert-secondary">Research not available yet. If it failed check <a href="{{ url_for('runs_page', cid=c.id) }}">runs</a>.
+    <form method="post" action="{{ url_for('rerun_research', cid=c.id) }}" class="mt-2"><button type="submit" class="btn btn-sm btn-primary">Re-run research</button></form>
+</div>
 {% endif %}
 
 {% if last_run %}
