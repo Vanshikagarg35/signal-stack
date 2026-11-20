@@ -4,6 +4,10 @@ This is my submission for the Signal Stack assignment. It is a Flask web app whe
 
 Everything uses free stuff only - Gemini free tier (or Groq free tier), DuckDuckGo search, Google News RSS, SQLite. No paid API.
 
+**Demo video:** https://drive.google.com/file/d/1oj1gt8LQoraX0vtjeHJ__YEgVkQfpCmD/view?usp=sharing
+
+**Deployment:** not deployed. Free hosting (Render etc) sleeps the app when idle and resets the SQLite db on restart, so the weekly scheduler and history would not work properly. So I kept it as a locally runnable app, steps are below.
+
 ## Features
 
 - Company setup + initial research (website crawl + web search). Facts with source link are shown seperately from assumptions
