@@ -2,7 +2,7 @@
 
 This is my submission for the Signal Stack assignment. It is a Flask web app where you enter a company name + website, it researches the company, does a 10 question interview with the founder, builds a "signal stack" (customers, competitors, market, internal sources), crawls those sources every week and generates a Monday Morning Brief.
 
-Everything uses free stuff only - Gemini free tier (or Groq free tier), DuckDuckGo search, Google News RSS, SQLite. No paid API.
+Everything uses free stuff only - Gemini free tier (or Groq free tier), DuckDuckGo search (ddgs), public RSS feeds, SQLite. No paid API.
 
 **Demo video:** https://drive.google.com/file/d/1oj1gt8LQoraX0vtjeHJ__YEgVkQfpCmD/view?usp=sharing
 
