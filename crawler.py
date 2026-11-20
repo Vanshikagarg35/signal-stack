@@ -85,6 +85,34 @@ def crawl_reddit(source):
     return 200, items, make_hash("".join(i["url"] for i in items))
 
 
+def crawl_news_search(source):
+    # google news rss is blocked in robots.txt (found out after first crawl) so we dont crawl it.
+    # instead use ddgs news search with the same query. its the same library we use for discovery
+    q = parse_qs(urlparse(source["url"]).query).get("q", [""])[0]
+    if not q:
+        return 0, [], None
+    try:
+        from ddgs import DDGS
+        with DDGS() as d:
+            res = list(d.news(q, region="in-en", timelimit="m", max_results=MAX_ITEMS_PER_SOURCE))
+    except Exception as e:
+        print("news search error", q, e)
+        return 0, [], None
+    time.sleep(2)
+    items = []
+    for r in res:
+        dt = (r.get("date") or "")[:19].replace("T", " ")
+        if not re.match(r"^\d{4}-\d{2}-\d{2}", dt):
+            dt = None   # some backends give "2 hours ago", skip those
+        items.append({
+            "title": (r.get("title") or "").strip(),
+            "url": r.get("url") or r.get("link") or "",
+            "snippet": ((r.get("source") or "") + ": " + (r.get("body") or ""))[:800],
+            "published_at": dt
+        })
+    return 200, items, make_hash("".join(i["url"] for i in items))
+
+
 def get_article_meta(url):
     st, html = fetch_url(url)
     if st != 200:
@@ -152,8 +180,10 @@ def crawl_source(source, run_id=None):
     stype = source["source_type"]
     err = None
     try:
-        if stype in ("rss", "news_search"):
+        if stype == "rss":
             status, items, h = crawl_feed(source)
+        elif stype == "news_search":
+            status, items, h = crawl_news_search(source)
         elif stype == "reddit":
             status, items, h = crawl_reddit(source)
         elif stype == "webpage":
