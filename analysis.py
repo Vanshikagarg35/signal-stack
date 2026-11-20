@@ -1,7 +1,7 @@
 import json
 from datetime import datetime
 from db import query, execute, get_company
-from ai import ask_ai_json
+from ai import ask_ai_json, as_list
 from utils import similarity
 
 BATCH = 6
@@ -104,21 +104,21 @@ For each item return:
 JSON list of objects."""
 
     out = ask_ai_json(prompt)
-    if isinstance(out, dict):
-        out = out.get("items", [])
-    return out
+    return as_list(out)
 
 
 def analyse_new_records(company_id):
     company = get_company(company_id)
     recs = query("SELECT * FROM records WHERE company_id=? AND analysed=0 AND is_duplicate=0 AND category!='internal' ORDER BY id", (company_id,))
     done = 0
+    last_error = None
     for i in range(0, len(recs), BATCH):
         batch = recs[i:i + BATCH]
         try:
             results = analyse_batch(company, batch)
         except Exception as e:
             print("analysis failed for batch", e)
+            last_error = str(e)
             continue
         by_id = {}
         for r in results:
@@ -132,6 +132,8 @@ def analyse_new_records(company_id):
                 continue
             save_analysis(company_id, rec, r)
             done += 1
+    if recs and done == 0 and last_error:
+        raise Exception("analysis failed: " + last_error[:400])
     return done
 
 
@@ -215,6 +217,7 @@ def analyse_upload(company_id, upload_id):
     text = up["text_content"] or ""
     chunks = [text[i:i + 12000] for i in range(0, min(len(text), 48000), 12000)]  # max 4 chunks for free tier
     total = 0
+    errors = []
     for ch in chunks:
         prompt = f"""You are analysing an internal document of {company['name']} (type: {up['doc_kind']}, file: {up['filename']}).
 Company profile: {profile_text(company)}
@@ -229,12 +232,12 @@ JSON list: [{{"type": "objection/lost_deal/product_request/sales_pattern/operati
 "what_happened": "what the document shows", "evidence": "exact short quote from document", "frequency": "eg 4 of 20 rows or unknown",
 "why_matters": "", "signal_type": "opportunity/threat/neutral", "suggested_action": "", "relevance": 0-10, "impact": 0-10, "urgency": 0-10}}]"""
         try:
-            items = ask_ai_json(prompt)
+            items = as_list(ask_ai_json(prompt))
         except Exception as e:
             print("upload analysis error", e)
+            errors.append(str(e)[:300])
             continue
-        if isinstance(items, dict):
-            items = items.get("items", [])
+        print("upload chunk gave", len(items), "items")
         for it in items:
             ev = it.get("evidence", "")
             ev_ok = ev and ev.lower()[:40] in ch.lower()
@@ -255,5 +258,7 @@ JSON list: [{{"type": "objection/lost_deal/product_request/sales_pattern/operati
                 sc = sc * 0.7
             execute("UPDATE records SET score=? WHERE id=?", (round(sc, 2), rid))
             total += 1
+    if errors and total == 0:
+        raise Exception("upload analysis failed: " + " | ".join(errors))
     execute("UPDATE uploads SET analysed=1 WHERE id=?", (upload_id,))
     return total
