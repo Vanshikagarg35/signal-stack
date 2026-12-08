@@ -6,7 +6,7 @@ Everything uses free stuff only - Gemini free tier (or Groq free tier), DuckDuck
 
 **Demo video:** https://drive.google.com/file/d/1oj1gt8LQoraX0vtjeHJ__YEgVkQfpCmD/view?usp=sharing
 
-**Deployment:** a demo is deployed on Render's free plan. The free plan sleeps the app when idle and resets the SQLite db on restart, so the weekly scheduler and history don't persist there. For full use, run it locally (steps below).
+**Deployment:** a demo is deployed on Render's free plan: https://signal-stack-vanshika.onrender.com (first load can take about a minute). The free plan sleeps the app when idle and resets the SQLite db on restart, so the weekly scheduler and history don't persist there. For full use, run it locally (steps below).
 
 ## Features
 
