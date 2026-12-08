@@ -6,7 +6,7 @@ Everything uses free stuff only - Gemini free tier (or Groq free tier), DuckDuck
 
 **Demo video:** https://drive.google.com/file/d/1oj1gt8LQoraX0vtjeHJ__YEgVkQfpCmD/view?usp=sharing
 
-**Deployment:** not deployed. Free hosting (Render etc) sleeps the app when idle and resets the SQLite db on restart, so the weekly scheduler and history would not work properly. So I kept it as a locally runnable app, steps are below.
+**Deployment:** a demo is deployed on Render's free plan. The free plan sleeps the app when idle and resets the SQLite db on restart, so the weekly scheduler and history don't persist there. For full use, run it locally (steps below).
 
 ## Features
 

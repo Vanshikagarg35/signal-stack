@@ -531,4 +531,4 @@ def settings_page(cid):
 if __name__ == "__main__":
     # use_reloader=False otherwise scheduler starts 2 times in debug mode (took me long to figure this out)
     jobs.start_scheduler()
-    app.run(debug=True, use_reloader=False, port=int(os.getenv("PORT", 5000)), host="0.0.0.0")
+    app.run(debug=os.getenv("FLASK_DEBUG") == "1", use_reloader=False, port=int(os.getenv("PORT", 5000)), host="0.0.0.0")
